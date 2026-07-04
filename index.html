@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AZXFAB PREDICTION SYSTEM V15</title>
+    <style>
+        :root { 
+            --neon: #00ff41; 
+            --neon-glow: #00ff4144;
+            --danger: #ff003c; 
+            --gold: #ffea00; 
+            --purple: #9d4edd;
+            --cyan: #00ffff;
+            --bg: #0a0a0a; 
+            --card-bg: rgba(20, 20, 20, 0.8);
+            --border-color: rgba(0, 255, 65, 0.3);
+        }
+        
+        body { 
+            background: linear-gradient(135deg, #0a0a0a 0%, #111 50%, #050505 100%);
+            color: #fff; 
+            font-family: 'Courier New', monospace;
+            margin: 0; 
+            user-select: none; 
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        /* Animated background grid */
+        .grid-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(90deg, rgba(0,255,65,0.03) 1px, transparent 1px) 0 0 / 50px 50px,
+                linear-gradient(rgba(0,255,65,0.03) 1px, transparent 1px) 0 0 / 50px 50px;
+            z-index: -1;
+            animation: gridMove 20s linear infinite;
+        }
+        
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+        
+        .header-container { 
+            text-align: center; 
+            padding: 20px 10px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .main-title {
+            font-size: 42px;
+            font-weight: 900;
+            letter-spacing: 8px;
+            color: transparent;
+            background: linear-gradient(45deg, var(--neon), var(--cyan), var(--purple), var(--neon));
+            background-size: 400% 400%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            animation: gradientShift 3s ease infinite;
+            text-transform: uppercase;
+            margin: 10px 0;
+            text-shadow: 0 0 30px var(--neon-glow);
+        }
+        
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        .subtitle {
+            color: var(--gold);
+            font-size: 12px;
+            letter-spacing: 4px;
+            margin-top: 5px;
+            text-transform: uppercase;
+            opacity: 0.8;
+        }
+        
+        .watermark {
+            position: fixed;
+            font-size: 180px;
+            font-weight: 900;
+            color: rgba(0, 255, 65, 0.03);
+            z-index: -1;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-45deg);
+            pointer-events: none;
+            white-space: nowrap;
+            text-transform: uppercase;
+        }
+        
+        .glass-box { 
+            max-width: 450px; 
+            margin: 20px auto; 
+            background: var(--card-bg); 
+            border: 1px solid var(--border-color);
+            border-radius: 20px; 
+            padding: 30px; 
+            backdrop-filter: blur(20px);
+            box-shadow: 0 0 40px rgba(0, 255, 65, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .glass-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 65, 0.1), transparent);
+            animation: shine 3s infinite;
+        }
+        
+        @keyframes shine {
+            100% { left: 100%; }
+        }
+        
+        input { 
+            width: 100%; 
+            padding: 18px; 
+            background: rgba(0, 0, 0, 0.6); 
+            border: 1px solid #333; 
+            border-radius: 15px; 
+            color: var(--neon); 
+            font-size: 16px; 
+            margin: 20px 0; 
+            outline: none; 
+            text-align: center;
+            letter-spacing: 2px;
+            font-family: 'Courier New', monospace;
+            transition: all 0.3s;
+        }
+        
+        input:focus {
+            border-color: var(--neon);
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.3);
+        }
+        
+        .btn-main { 
+            width: 100%; 
+            padding: 18px; 
+            background: linear-gradient(45deg, var(--neon), #008f11); 
+            border: none; 
+            border-radius: 15px; 
+            color: #000; 
+            font-weight: 900; 
+            text-transform: uppercase; 
+            letter-spacing: 3px; 
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            font-size: 16px;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-main:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 255, 65, 0.4);
+        }
+        
+        .btn-main::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            animation: btnShine 2s infinite;
+        }
+        
+        @keyframes btnShine {
+            100% { left: 100%; }
+        }
+        
+        .pred-container {
+            text-align: center;
+            margin: 30px 0;
+            padding: 20px;
+            border-radius: 15px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(0, 255, 65, 0.2);
+        }
+        
+        .period-display {
+            color: #888; 
+            font-size: 14px;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+        
+        .pred-val { 
+            font-size: 70px; 
+            font-weight: 900; 
+            margin: 20px 0; 
+            text-shadow: 0 0 30px var(--neon);
+            color: var(--neon);
+            letter-spacing: 5px;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+        
+        .number-box {
+            color: var(--gold); 
+            font-size: 16px; 
+            font-weight: bold; 
+            border: 2px solid var(--gold);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            letter-spacing: 2px;
+            background: rgba(255, 234, 0, 0.05);
+        }
+        
+        table { 
+            width: 100%; 
+            margin-top: 25px; 
+            border-collapse: collapse; 
+            font-size: 9px; 
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        th { 
+            background: rgba(0, 255, 65, 0.1); 
+            color: var(--neon); 
+            padding: 12px; 
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        td { 
+            padding: 12px; 
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1); 
+            text-align: center; 
+        }
+        
+        .win { 
+            color: var(--neon); 
+            font-weight: bold; 
+            text-shadow: 0 0 10px var(--neon);
+        }
+        
+        .loss { 
+            color: var(--danger); 
+            font-weight: bold; 
+        }
+        
+        .hidden { display: none; }
+        
+        .footer-branding { 
+            text-align: center; 
+            padding: 20px;
+            margin-top: 30px;
+        }
+        
+        .powered-by {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+        
+        .name-box { 
+            display: inline-block; 
+            padding: 15px 40px; 
+            border: 2px solid var(--neon);
+            border-radius: 10px; 
+            color: var(--neon); 
+            font-weight: 900; 
+            letter-spacing: 4px; 
+            cursor: pointer; 
+            background: rgba(0, 255, 65, 0.05);
+            text-transform: uppercase;
+            transition: all 0.3s;
+            font-size: 18px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .name-box:hover {
+            background: rgba(0, 255, 65, 0.1);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 255, 65, 0.2);
+        }
+        
+        .admin-modal { 
+            position: fixed; 
+            top: 50%; 
+            left: 50%; 
+            transform: translate(-50%, -50%); 
+            width: 90%; 
+            max-width: 400px; 
+            background: #000; 
+            border: 2px solid var(--gold); 
+            border-radius: 20px; 
+            padding: 30px; 
+            z-index: 1000;
+            box-shadow: 0 0 50px rgba(255, 234, 0, 0.3);
+        }
+        
+        .overlay { 
+            position: fixed; 
+            top:0; 
+            left:0; 
+            width:100%; 
+            height:100%; 
+            background:rgba(0,0,0,0.9); 
+            z-index:999; 
+        }
+        
+        .stats-bar {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 10px;
+            border: 1px solid rgba(0, 255, 65, 0.2);
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: 900;
+            color: var(--neon);
+            text-shadow: 0 0 10px var(--neon);
+        }
+        
+        .stat-label {
+            font-size: 10px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 5px;
+        }
+        
+        .key-display {
+            background: rgba(0, 0, 0, 0.6);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px dashed var(--neon);
+            margin: 20px 0;
+            font-size: 12px;
+            letter-spacing: 1px;
+            word-break: break-all;
+        }
+        
+        .logo {
+            font-size: 28px;
+            font-weight: 900;
+            color: var(--neon);
+            text-align: center;
+            margin-bottom: 20px;
+            letter-spacing: 3px;
+            text-shadow: 0 0 20px var(--neon);
+        }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+    <div class="grid-bg"></div>
+    <div class="watermark">AZXFAB</div>
+
+    <div class="header-container">
+        <div class="logo">SAIFULLAH</div>
+        <div class="main-title">PREDICTION SYSTEM</div>
+        <div class="subtitle">NEURAL NETWORK V15</div>
+    </div>
+
+    <div id="loginPage" class="glass-box">
+        <div style="text-align: center; margin-bottom: 20px;">
+            <div style="font-size: 12px; color: #666; letter-spacing: 3px;">ACCESS PORTAL</div>
+            <div style="font-size: 20px; color: var(--neon); font-weight: bold; letter-spacing: 4px;">LICENSE VERIFICATION</div>
+        </div>
+        
+        <input type="text" id="keyIn" placeholder="ENTER LICENSE KEY">
+        <button class="btn-main" onclick="startSystem()">
+            <span style="font-size: 18px;">⏻</span> ACTIVATE SYSTEM
+        </button>
+        <p id="err" style="color:var(--danger); font-size: 12px; margin-top: 15px; text-align: center; letter-spacing: 1px;"></p>
+        
+        <div style="margin-top: 25px; text-align: center;">
+            <div style="color: #666; font-size: 11px; margin-bottom: 10px;">Permanent License:</div>
+            <div style="color: var(--gold); font-size: 14px; letter-spacing: 3px; font-weight: bold; padding: 10px; border: 1px dashed var(--gold); border-radius: 5px;">-------</div>
+        </div>    </div>
+
+    <div id="appPage" class="glass-box hidden">
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-value" id="winCount">0</div>
+                <div class="stat-label">WINS</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="lossCount">0</div>
+                <div class="stat-label">LOSSES</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="accuracy">0%</div>
+                <div class="stat-label">ACCURACY</div>
+            </div>
+        </div>
+        
+        <div class="pred-container">
+            <div class="period-display" id="pID">NEXT PERIOD: ---</div>
+            <div class="pred-val" id="pRes">WAIT...</div>
+            <div class="number-box" id="pOpps">BACKUP NUMBER: ANALYZING...</div>
+        </div>
+        
+        <div style="text-align: center; margin: 20px 0;">
+            <div style="font-size: 12px; color: #666; letter-spacing: 3px;">RECENT RESULTS</div>
+        </div>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>PERIOD</th>
+                    <th>PREDICTION</th>
+                    <th>RESULT</th>
+                    <th>STATUS</th>
+                </tr>
+            </thead>
+            <tbody id="logs"></tbody>
+        </table>
+        
+        <button onclick="logout()" style="background:transparent; color:#666; border:1px solid #333; padding:12px; margin-top:25px; font-size:11px; cursor:pointer; width:100%; border-radius:8px; letter-spacing: 2px; font-family: 'Courier New', monospace;">
+            ⏻ LOGOUT SYSTEM
+        </button>
+    </div>
+
+    <div class="footer-branding">
+        <div class="powered-by">POWERED BY</div>
+        <div class="name-box" onclick="triggerAdmin()">SKPREDICT SYSTEMS</div>
+        <div style="margin-top: 15px; font-size: 10px; color: #444; letter-spacing: 2px;">SECURE PREDICTION TECHNOLOGY</div>
+    </div>
+
+    <div id="overlay" class="overlay hidden" onclick="closeAdmin()"></div>
+    <div id="adminPanel" class="admin-modal hidden">
+        <div style="text-align: center; margin-bottom: 20px;">
+            <div class="logo" style="font-size: 24px;">AZXFAB</div>
+            <div style="color: var(--gold); font-size: 14px; letter-spacing: 3px;">MASTER CONTROL</div>
+        </div>
+        
+        <select id="keyValidity" style="width: 100%; padding: 15px; background: #111; color: #fff; border: 1px solid #444; border-radius: 10px; font-family: 'Courier New', monospace; margin-bottom: 20px;">
+            <option value="30">⏱️ 30 MINUTES</option>
+            <option value="1440">⏱️ 1 DAY</option>
+            <option value="10080">⏱️ 7 DAYS</option>
+            <option value="43200">⏱️ 30 DAYS</option>
+        </select>
+        
+        <button class="btn-main" style="background: var(--gold); color: #000; margin-top: 10px;" onclick="genKey()">
+            ⚡ GENERATE LICENSE
+        </button>
+        
+        <div style="margin-top: 25px;">
+            <div style="color: #888; font-size: 11px; margin-bottom: 10px; letter-spacing: 1px;">GENERATED KEY:</div>
+            <div id="outKey" class="key-display"></div>
+        </div>
+        
+        <button onclick="closeAdmin()" style="background:transparent; color:#666; border:1px solid #444; padding:12px; margin-top:15px; font-size:11px; cursor:pointer; width:100%; border-radius:8px; letter-spacing: 2px;">
+            CLOSE PANEL
+        </button>
+    </div>
+
+<script>
+    const ADMIN_PASS = "Azaan";
+    const B_POOL = [5,6,7,8,9], S_POOL = [0,1,2,3,4];
+    const PERMANENT_KEY = "AZXFAB";
+    let currentNumbers = [];
+    let winCount = 0;
+    let lossCount = 0;
+
+    function validateKeyFormat(key) {
+        // Check for permanent key first
+        if(key === PERMANENT_KEY) {
+            return true;
+        }
+        
+        // Original validation for regular keys
+        if(!key.startsWith("FB-VIP-")) return false;
+        try {
+            const parts = key.split("-");
+            const expiry = parseInt(atob(parts[3]));
+            return expiry > Date.now();
+        } catch(e) { return false; }
+    }
+
+    window.onload = () => {
+        const savedKey = localStorage.getItem('SR_ACTIVE_KEY');
+        if(savedKey && validateKeyFormat(savedKey)) {
+            document.getElementById('keyIn').value = savedKey;
+            startSystem();
+        }
+        updateStats();
+    };
+
+    function startSystem() {
+        const key = document.getElementById('keyIn').value.trim();
+        if(validateKeyFormat(key)) {
+            localStorage.setItem('SR_ACTIVE_KEY', key);
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('appPage').classList.remove('hidden');
+            runLogic();
+        } else { 
+            document.getElementById('err').innerText = "INVALID LICENSE KEY!"; 
+        }
+    }
+
+    function updateStats() {
+        document.getElementById('winCount').innerText = winCount;
+        document.getElementById('lossCount').innerText = lossCount;
+        const total = winCount + lossCount;
+        const accuracy = total > 0 ? Math.round((winCount / total) * 100) : 0;
+        document.getElementById('accuracy').innerText = accuracy + '%';
+    }
+
+    async function runLogic() {
+        setInterval(async () => {
+            try {
+                const res = await fetch('https://draw.ar-lottery01.com/WinGo/WinGo_1M/GetHistoryIssuePage.json');
+                const json = await res.json();
+                const latest = json.data.list[0];
+
+                // Prediction Logic
+                const last5 = json.data.list.slice(0, 5).map(x => parseInt(x.number) >= 5 ? "BIG" : "SMALL");
+                const nextPred = last5.filter(x => x === "BIG").length > 2 ? "BIG" : "SMALL";
+
+                if(window.lastId !== latest.issueNumber) {
+                    const actualNum = parseInt(latest.number);
+                    const actualSize = actualNum >= 5 ? "BIG" : "SMALL";
+                    let lastPred = window.savedPrediction || nextPred;
+                    let lastNums = window.savedNums || [];
+
+                    if(window.lastId) {
+                        // Check Size WIN OR Number WIN
+                        const isWin = (lastPred === actualSize) || lastNums.includes(actualNum);
+                        
+                        if(isWin) {
+                            winCount++;
+                        } else {
+                            lossCount++;
+                        }
+                        
+                        updateStats();
+                        
+                        const statusText = isWin ? 'WIN 🎯' : 'LOSS 💀';
+                        const row = `<tr>
+                            <td>${latest.issueNumber.slice(-3)}</td>
+                            <td>${lastPred}</td>
+                            <td style="font-weight: bold;">${actualNum}</td>
+                            <td class="${isWin?'win':'loss'}">${statusText}</td>
+                        </tr>`;
+                        document.getElementById('logs').innerHTML = row + document.getElementById('logs').innerHTML;
+                        
+                        // Keep only last 10 results
+                        const rows = document.getElementById('logs').getElementsByTagName('tr');
+                        if(rows.length > 10) {
+                            document.getElementById('logs').deleteRow(rows.length - 1);
+                        }
+                    }
+
+                    window.lastId = latest.issueNumber;
+                    window.savedPrediction = nextPred;
+                    
+                    // Get numbers from last 20 periods that match the prediction type
+                    const last20 = json.data.list.slice(0, 20);
+                                    
+                    // Filte
+                    const filtered = last20.filter(x =>
+nextPred === "BIG"
+? parseInt(x.number) >= 5
+: parseInt(x.number) < 5
+);
+currentNumbers = filtered.slice(0, 3).map(x => parseInt(x.number));
+
+document.getElementById("pID").innerText =
+"NEXT PERIOD: " + (parseInt(latest.issueNumber) + 1);
+
+document.getElementById("pRes").innerText = nextPred;
+
+document.getElementById("pOpps").innerText =
+"BACKUP NUMBER: " + currentNumbers.join(", ");
+
+window.savedNums = currentNumbers;
+}
+}
+catch (e) {
+console.log(e);
+}
+}, 3000);
+}
+
+function logout() {
+localStorage.removeItem("SR_ACTIVE_KEY");
+location.reload();
+}
+
+function triggerAdmin() {
+const pass = prompt("Enter Admin Password");
+if (pass === ADMIN_PASS) {
+document.getElementById("overlay").classList.remove("hidden");
+document.getElementById("adminPanel").classList.remove("hidden");
+}
+}
+
+function closeAdmin() {
+document.getElementById("overlay").classList.add("hidden");
+document.getElementById("adminPanel").classList.add("hidden");
+}
+
+function genKey() {
+const mins = parseInt(document.getElementById("keyValidity").value);
+const expiry = Date.now() + mins * 60000;
+const key =
+"FB-VIP-" +
+Math.random().toString(36).substring(2, 8).toUpperCase() +
+"-" +
+btoa(expiry);
+
+document.getElementById("outKey").innerText = key;
+
+}
+</script>
+
+</body>
+</html>
